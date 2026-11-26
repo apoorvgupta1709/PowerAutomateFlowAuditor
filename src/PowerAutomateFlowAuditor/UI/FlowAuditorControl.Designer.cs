@@ -29,6 +29,7 @@ namespace PowerAutomateFlowAuditor.UI
             this.tsSeparator4 = new System.Windows.Forms.ToolStripSeparator();
             this.tsbExportCsv = new System.Windows.Forms.ToolStripButton();
             this.tsbClose = new System.Windows.Forms.ToolStripButton();
+            this.tsbSponsor = new System.Windows.Forms.ToolStripButton();
 
             this.pnlCards = new System.Windows.Forms.Panel();
             this.cardTotal = new System.Windows.Forms.Panel();
@@ -133,7 +134,8 @@ namespace PowerAutomateFlowAuditor.UI
                 this.tscbApiLogic,
                 this.tsSeparator4,
                 this.tsbExportCsv,
-                this.tsbClose
+                this.tsbClose,
+                this.tsbSponsor
             });
             this.tsMain.Location = new System.Drawing.Point(0, 0);
             this.tsMain.Name = "tsMain";
@@ -221,6 +223,17 @@ namespace PowerAutomateFlowAuditor.UI
             this.tsbClose.Size = new System.Drawing.Size(49, 28);
             this.tsbClose.Text = "Close";
             this.tsbClose.Click += new System.EventHandler(this.tsbClose_Click);
+
+            // 
+            // tsbSponsor
+            // 
+            this.tsbSponsor.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
+            this.tsbSponsor.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.tsbSponsor.ForeColor = System.Drawing.Color.FromArgb(219, 39, 119);
+            this.tsbSponsor.Name = "tsbSponsor";
+            this.tsbSponsor.Size = new System.Drawing.Size(125, 28);
+            this.tsbSponsor.Text = "❤ Sponsor / Pro";
+            this.tsbSponsor.Click += new System.EventHandler(this.tsbSponsor_Click);
 
             // 
             // pnlCards
@@ -652,6 +665,7 @@ namespace PowerAutomateFlowAuditor.UI
         private System.Windows.Forms.ToolStripSeparator tsSeparator4;
         private System.Windows.Forms.ToolStripButton tsbExportCsv;
         private System.Windows.Forms.ToolStripButton tsbClose;
+        private System.Windows.Forms.ToolStripButton tsbSponsor;
 
         private System.Windows.Forms.Panel pnlCards;
         private System.Windows.Forms.Panel cardTotal;

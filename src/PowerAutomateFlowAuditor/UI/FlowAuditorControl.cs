@@ -787,5 +787,22 @@ namespace PowerAutomateFlowAuditor.UI
 
         private void cbSeverityFilter_SelectedIndexChanged(object sender, EventArgs e) => ApplyFiltersAndBindGrid();
         private void tsbClose_Click(object sender, EventArgs e) => CloseTool();
+
+        private void tsbSponsor_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = "https://github.com/sponsors/apoorvgupta1709",
+                    UseShellExecute = true
+                });
+            }
+            catch
+            {
+                // Fallback
+                System.Diagnostics.Process.Start("https://github.com/sponsors/apoorvgupta1709");
+            }
+        }
     }
 }
