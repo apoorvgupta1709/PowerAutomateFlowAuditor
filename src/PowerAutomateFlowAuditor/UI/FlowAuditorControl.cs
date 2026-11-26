@@ -144,9 +144,28 @@ namespace PowerAutomateFlowAuditor.UI
 
                     _scannedFlows = (List<FlowRiskItem>)args.Result;
                     UpdateSummaryCards();
+                    PopulateFlowSearchDropdown();
                     ApplyFiltersAndBindGrid();
                 }
             });
+        }
+
+        private void PopulateFlowSearchDropdown()
+        {
+            cbFlowSearch.BeginUpdate();
+            cbFlowSearch.Items.Clear();
+            cbFlowSearch.Items.Add($"-- All Flows ({_scannedFlows.Count}) --");
+
+            foreach (var flowName in _scannedFlows.Select(f => f.FlowName).Distinct().OrderBy(n => n))
+            {
+                cbFlowSearch.Items.Add(flowName);
+            }
+
+            if (cbFlowSearch.Items.Count > 0)
+            {
+                cbFlowSearch.SelectedIndex = 0;
+            }
+            cbFlowSearch.EndUpdate();
         }
 
         private void UpdateSummaryCards()
@@ -166,7 +185,12 @@ namespace PowerAutomateFlowAuditor.UI
 
         private void ApplyFiltersAndBindGrid()
         {
-            string search = txtSearch.Text.Trim().ToLowerInvariant();
+            string search = cbFlowSearch.Text.Trim();
+            if (search.StartsWith("-- All Flows", StringComparison.OrdinalIgnoreCase))
+            {
+                search = string.Empty;
+            }
+            search = search.ToLowerInvariant();
             int severityFilter = cbSeverityFilter.SelectedIndex; // 0 = All, 1 = Critical, 2 = High, 3 = Medium, 4 = Healthy
 
             var filtered = _scannedFlows.Where(f =>
@@ -572,7 +596,25 @@ namespace PowerAutomateFlowAuditor.UI
             }
         }
 
-        private void txtSearch_TextChanged(object sender, EventArgs e) => ApplyFiltersAndBindGrid();
+        private void cbFlowSearch_TextChanged(object sender, EventArgs e) => ApplyFiltersAndBindGrid();
+
+        private void cbFlowSearch_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ApplyFiltersAndBindGrid();
+            if (cbFlowSearch.SelectedIndex > 0 && dgvFlows.Rows.Count > 0)
+            {
+                dgvFlows.Rows[0].Selected = true;
+            }
+        }
+
+        private void tscbSolutions_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (Service != null)
+            {
+                ScanFlows();
+            }
+        }
+
         private void cbSeverityFilter_SelectedIndexChanged(object sender, EventArgs e) => ApplyFiltersAndBindGrid();
         private void tsbClose_Click(object sender, EventArgs e) => CloseTool();
     }

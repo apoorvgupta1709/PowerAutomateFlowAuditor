@@ -53,7 +53,7 @@ namespace PowerAutomateFlowAuditor.UI
 
             this.pnlFilterBar = new System.Windows.Forms.Panel();
             this.lblSearch = new System.Windows.Forms.Label();
-            this.txtSearch = new System.Windows.Forms.TextBox();
+            this.cbFlowSearch = new System.Windows.Forms.ComboBox();
             this.lblSeverityFilter = new System.Windows.Forms.Label();
             this.cbSeverityFilter = new System.Windows.Forms.ComboBox();
 
@@ -157,6 +157,7 @@ namespace PowerAutomateFlowAuditor.UI
             this.tscbSolutions.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.tscbSolutions.Name = "tscbSolutions";
             this.tscbSolutions.Size = new System.Drawing.Size(200, 31);
+            this.tscbSolutions.SelectedIndexChanged += new System.EventHandler(this.tscbSolutions_SelectedIndexChanged);
 
             // 
             // tsbActiveOnly
@@ -336,7 +337,7 @@ namespace PowerAutomateFlowAuditor.UI
             this.pnlFilterBar.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlFilterBar.Controls.Add(this.cbSeverityFilter);
             this.pnlFilterBar.Controls.Add(this.lblSeverityFilter);
-            this.pnlFilterBar.Controls.Add(this.txtSearch);
+            this.pnlFilterBar.Controls.Add(this.cbFlowSearch);
             this.pnlFilterBar.Controls.Add(this.lblSearch);
             this.pnlFilterBar.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlFilterBar.Location = new System.Drawing.Point(0, 106);
@@ -347,14 +348,18 @@ namespace PowerAutomateFlowAuditor.UI
 
             this.lblSearch.AutoSize = true;
             this.lblSearch.Location = new System.Drawing.Point(12, 12);
-            this.lblSearch.Text = "Search Flows:";
+            this.lblSearch.Text = "Search / Select Flow:";
 
-            this.txtSearch.Location = new System.Drawing.Point(110, 8);
-            this.txtSearch.Size = new System.Drawing.Size(320, 26);
-            this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged);
+            this.cbFlowSearch.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cbFlowSearch.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cbFlowSearch.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
+            this.cbFlowSearch.Location = new System.Drawing.Point(160, 8);
+            this.cbFlowSearch.Size = new System.Drawing.Size(360, 26);
+            this.cbFlowSearch.TextChanged += new System.EventHandler(this.cbFlowSearch_TextChanged);
+            this.cbFlowSearch.SelectedIndexChanged += new System.EventHandler(this.cbFlowSearch_SelectedIndexChanged);
 
             this.lblSeverityFilter.AutoSize = true;
-            this.lblSeverityFilter.Location = new System.Drawing.Point(460, 12);
+            this.lblSeverityFilter.Location = new System.Drawing.Point(545, 12);
             this.lblSeverityFilter.Text = "Risk Filter:";
 
             this.cbSeverityFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -365,7 +370,7 @@ namespace PowerAutomateFlowAuditor.UI
                 "⚡ Medium Risks Only",
                 "✓ Healthy Only"
             });
-            this.cbSeverityFilter.Location = new System.Drawing.Point(540, 8);
+            this.cbSeverityFilter.Location = new System.Drawing.Point(625, 8);
             this.cbSeverityFilter.Size = new System.Drawing.Size(200, 26);
             this.cbSeverityFilter.SelectedIndex = 0;
             this.cbSeverityFilter.SelectedIndexChanged += new System.EventHandler(this.cbSeverityFilter_SelectedIndexChanged);
@@ -593,7 +598,7 @@ namespace PowerAutomateFlowAuditor.UI
 
         private System.Windows.Forms.Panel pnlFilterBar;
         private System.Windows.Forms.Label lblSearch;
-        private System.Windows.Forms.TextBox txtSearch;
+        private System.Windows.Forms.ComboBox cbFlowSearch;
         private System.Windows.Forms.Label lblSeverityFilter;
         private System.Windows.Forms.ComboBox cbSeverityFilter;
 
