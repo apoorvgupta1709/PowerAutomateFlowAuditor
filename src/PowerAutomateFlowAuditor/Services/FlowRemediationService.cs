@@ -19,6 +19,40 @@ namespace PowerAutomateFlowAuditor.Services
             _service = service ?? throw new ArgumentNullException(nameof(service));
         }
 
+        public List<EntityDropdownItem> RetrieveAllEntities()
+        {
+            var list = new List<EntityDropdownItem>();
+            try
+            {
+                var request = new RetrieveAllEntitiesRequest
+                {
+                    EntityFilters = EntityFilters.Entity,
+                    RetrieveAsIfPublished = true
+                };
+
+                var response = (RetrieveAllEntitiesResponse)_service.Execute(request);
+                if (response?.EntityMetadata == null) return list;
+
+                foreach (var md in response.EntityMetadata)
+                {
+                    if (md.IsPrivate == true) continue;
+                    string disp = md.DisplayName?.UserLocalizedLabel?.Label ?? md.SchemaName ?? md.LogicalName;
+                    list.Add(new EntityDropdownItem
+                    {
+                        LogicalName = md.LogicalName,
+                        DisplayName = disp,
+                        IsCustom = md.IsCustomEntity == true
+                    });
+                }
+
+                return list.OrderBy(e => e.DisplayName).ToList();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"Failed to retrieve entity list: {ex.Message}", ex);
+            }
+        }
+
         public List<EntityAttributeItem> RetrieveEntityAttributes(string entityLogicalName)
         {
             var attributes = new List<EntityAttributeItem>();

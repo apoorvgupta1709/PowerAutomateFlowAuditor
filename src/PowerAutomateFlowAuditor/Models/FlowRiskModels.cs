@@ -132,4 +132,16 @@ namespace PowerAutomateFlowAuditor.Models
             return string.IsNullOrEmpty(DisplayName) ? LogicalName : $"{DisplayName} ({LogicalName})";
         }
     }
+
+    public class EntityDropdownItem
+    {
+        public string LogicalName { get; set; } = string.Empty;
+        public string DisplayName { get; set; } = string.Empty;
+        public bool IsCustom { get; set; }
+
+        public override string ToString()
+        {
+            return string.IsNullOrEmpty(DisplayName) ? LogicalName : $"{DisplayName} ({LogicalName})";
+        }
+    }
 }

@@ -67,16 +67,24 @@ namespace PowerAutomateFlowAuditor.UI
             this.tabRemediation = new System.Windows.Forms.TabPage();
             this.pnlRemediationTop = new System.Windows.Forms.Panel();
             this.lblRemediationEntity = new System.Windows.Forms.Label();
-            this.txtRemediationEntity = new System.Windows.Forms.TextBox();
+            this.cbRemediationEntity = new System.Windows.Forms.ComboBox();
+            this.lblFilterPreset = new System.Windows.Forms.Label();
+            this.cbFilterPresets = new System.Windows.Forms.ComboBox();
             this.lblRemediationFilterRows = new System.Windows.Forms.Label();
             this.txtRemediationFilterRows = new System.Windows.Forms.TextBox();
+            this.btnClearFilter = new System.Windows.Forms.Button();
             this.lblManagedNotice = new System.Windows.Forms.Label();
             this.btnApplyFix = new System.Windows.Forms.Button();
             this.btnPreviewDiff = new System.Windows.Forms.Button();
 
             this.pnlRemediationCenter = new System.Windows.Forms.Panel();
-            this.lblAttrHelp = new System.Windows.Forms.Label();
+            this.pnlAttrToolbar = new System.Windows.Forms.Panel();
+            this.lblAttrCategory = new System.Windows.Forms.Label();
+            this.cbAttrCategory = new System.Windows.Forms.ComboBox();
             this.txtAttributeSearch = new System.Windows.Forms.TextBox();
+            this.btnSelectCommon = new System.Windows.Forms.Button();
+            this.btnClearSelection = new System.Windows.Forms.Button();
+            this.lblAttrHelp = new System.Windows.Forms.Label();
             this.clbAttributes = new System.Windows.Forms.CheckedListBox();
             this.lblSelectedPreview = new System.Windows.Forms.Label();
             this.txtSelectedColumnsPreview = new System.Windows.Forms.TextBox();
@@ -427,51 +435,129 @@ namespace PowerAutomateFlowAuditor.UI
             this.tabRemediation.Controls.Add(this.pnlRemediationTop);
 
             this.pnlRemediationTop.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlRemediationTop.Height = 85;
+            this.pnlRemediationTop.Height = 100;
             this.pnlRemediationTop.Padding = new System.Windows.Forms.Padding(12, 8, 12, 8);
 
+            // Row 1
             this.lblRemediationEntity.Text = "Target Entity:";
             this.lblRemediationEntity.Location = new System.Drawing.Point(12, 12);
             this.lblRemediationEntity.AutoSize = true;
 
-            this.txtRemediationEntity.Location = new System.Drawing.Point(110, 8);
-            this.txtRemediationEntity.Size = new System.Drawing.Size(180, 24);
-            this.txtRemediationEntity.ReadOnly = true;
+            this.cbRemediationEntity.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbRemediationEntity.Location = new System.Drawing.Point(110, 8);
+            this.cbRemediationEntity.Size = new System.Drawing.Size(260, 26);
+            this.cbRemediationEntity.SelectedIndexChanged += new System.EventHandler(this.cbRemediationEntity_SelectedIndexChanged);
 
-            this.lblRemediationFilterRows.Text = "Filter Rows (OData):";
-            this.lblRemediationFilterRows.Location = new System.Drawing.Point(320, 12);
-            this.lblRemediationFilterRows.AutoSize = true;
+            this.lblFilterPreset.Text = "Filter Preset:";
+            this.lblFilterPreset.Location = new System.Drawing.Point(385, 12);
+            this.lblFilterPreset.AutoSize = true;
 
-            this.txtRemediationFilterRows.Location = new System.Drawing.Point(460, 8);
-            this.txtRemediationFilterRows.Size = new System.Drawing.Size(350, 24);
+            this.cbFilterPresets.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbFilterPresets.Items.AddRange(new object[] {
+                "-- Select a Filter Preset --",
+                "statecode eq 0 (Active Records Only)",
+                "statecode eq 1 (Inactive Records Only)",
+                "statuscode eq 1 (Active Status Reason)",
+                "statuscode ne 2 (Exclude Inactive / Closed)",
+                "modifiedon ge @{addDays(utcNow(), -1)} (Modified in 24h)",
+                "-- Clear Current Filter --"
+            });
+            this.cbFilterPresets.Location = new System.Drawing.Point(470, 8);
+            this.cbFilterPresets.Size = new System.Drawing.Size(320, 26);
+            this.cbFilterPresets.SelectedIndex = 0;
+            this.cbFilterPresets.SelectedIndexChanged += new System.EventHandler(this.cbFilterPresets_SelectedIndexChanged);
 
             this.btnPreviewDiff.Text = "👁 Preview JSON Changes";
-            this.btnPreviewDiff.Location = new System.Drawing.Point(830, 6);
-            this.btnPreviewDiff.Size = new System.Drawing.Size(170, 30);
+            this.btnPreviewDiff.Location = new System.Drawing.Point(810, 6);
+            this.btnPreviewDiff.Size = new System.Drawing.Size(180, 30);
             this.btnPreviewDiff.Click += new System.EventHandler(this.btnPreviewDiff_Click);
 
             this.btnApplyFix.Text = "⚡ Apply Fix to Flow";
             this.btnApplyFix.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnApplyFix.ForeColor = System.Drawing.Color.FromArgb(16, 185, 129);
-            this.btnApplyFix.Location = new System.Drawing.Point(1010, 6);
-            this.btnApplyFix.Size = new System.Drawing.Size(160, 30);
+            this.btnApplyFix.Location = new System.Drawing.Point(1000, 6);
+            this.btnApplyFix.Size = new System.Drawing.Size(170, 30);
             this.btnApplyFix.Click += new System.EventHandler(this.btnApplyFix_Click);
+
+            // Row 2
+            this.lblRemediationFilterRows.Text = "Active OData Filter:";
+            this.lblRemediationFilterRows.Location = new System.Drawing.Point(12, 45);
+            this.lblRemediationFilterRows.AutoSize = true;
+
+            this.txtRemediationFilterRows.Location = new System.Drawing.Point(145, 42);
+            this.txtRemediationFilterRows.Size = new System.Drawing.Size(645, 26);
+
+            this.btnClearFilter.Text = "Clear";
+            this.btnClearFilter.Location = new System.Drawing.Point(800, 40);
+            this.btnClearFilter.Size = new System.Drawing.Size(65, 30);
+            this.btnClearFilter.Click += new System.EventHandler(this.btnClearFilter_Click);
 
             this.lblManagedNotice.Text = "⚠️ Managed flow: direct in-place remediation disabled. Please apply fix in development source solution.";
             this.lblManagedNotice.ForeColor = System.Drawing.Color.FromArgb(180, 83, 9);
-            this.lblManagedNotice.Location = new System.Drawing.Point(12, 45);
+            this.lblManagedNotice.Location = new System.Drawing.Point(12, 74);
             this.lblManagedNotice.AutoSize = true;
             this.lblManagedNotice.Visible = false;
 
+            this.pnlRemediationTop.Controls.Add(this.lblRemediationEntity);
+            this.pnlRemediationTop.Controls.Add(this.cbRemediationEntity);
+            this.pnlRemediationTop.Controls.Add(this.lblFilterPreset);
+            this.pnlRemediationTop.Controls.Add(this.cbFilterPresets);
+            this.pnlRemediationTop.Controls.Add(this.btnPreviewDiff);
+            this.pnlRemediationTop.Controls.Add(this.btnApplyFix);
+            this.pnlRemediationTop.Controls.Add(this.lblRemediationFilterRows);
+            this.pnlRemediationTop.Controls.Add(this.txtRemediationFilterRows);
+            this.pnlRemediationTop.Controls.Add(this.btnClearFilter);
+            this.pnlRemediationTop.Controls.Add(this.lblManagedNotice);
+
+            // Center: Attribute Checklist & Category Filters
             this.pnlRemediationCenter.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlRemediationCenter.Padding = new System.Windows.Forms.Padding(12);
+
+            this.pnlAttrToolbar.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlAttrToolbar.Height = 36;
+
+            this.lblAttrCategory.Text = "Category Filter:";
+            this.lblAttrCategory.Location = new System.Drawing.Point(0, 8);
+            this.lblAttrCategory.AutoSize = true;
+
+            this.cbAttrCategory.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbAttrCategory.Items.AddRange(new object[] {
+                "All Attributes",
+                "Custom Attributes Only (_)",
+                "Standard Attributes",
+                "Status & State (statuscode, statecode)",
+                "Primary Key & Names",
+                "Date / Timestamp Attributes"
+            });
+            this.cbAttrCategory.Location = new System.Drawing.Point(105, 5);
+            this.cbAttrCategory.Size = new System.Drawing.Size(250, 26);
+            this.cbAttrCategory.SelectedIndex = 0;
+            this.cbAttrCategory.SelectedIndexChanged += new System.EventHandler(this.cbAttrCategory_SelectedIndexChanged);
+
+            this.txtAttributeSearch.Location = new System.Drawing.Point(370, 5);
+            this.txtAttributeSearch.Size = new System.Drawing.Size(220, 26);
+            this.txtAttributeSearch.TextChanged += new System.EventHandler(this.txtAttributeSearch_TextChanged);
+
+            this.btnSelectCommon.Text = "✓ Select Recommended Columns";
+            this.btnSelectCommon.Location = new System.Drawing.Point(605, 4);
+            this.btnSelectCommon.Size = new System.Drawing.Size(230, 28);
+            this.btnSelectCommon.Click += new System.EventHandler(this.btnSelectCommon_Click);
+
+            this.btnClearSelection.Text = "✗ Clear All";
+            this.btnClearSelection.Location = new System.Drawing.Point(845, 4);
+            this.btnClearSelection.Size = new System.Drawing.Size(100, 28);
+            this.btnClearSelection.Click += new System.EventHandler(this.btnClearSelection_Click);
+
+            this.pnlAttrToolbar.Controls.Add(this.lblAttrCategory);
+            this.pnlAttrToolbar.Controls.Add(this.cbAttrCategory);
+            this.pnlAttrToolbar.Controls.Add(this.txtAttributeSearch);
+            this.pnlAttrToolbar.Controls.Add(this.btnSelectCommon);
+            this.pnlAttrToolbar.Controls.Add(this.btnClearSelection);
 
             this.lblAttrHelp.Text = "Select Columns Checklist (Attributes that trigger this flow):";
             this.lblAttrHelp.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblAttrHelp.Font = new System.Drawing.Font("Segoe UI", 8.5f, System.Drawing.FontStyle.Bold);
-
-            this.txtAttributeSearch.Dock = System.Windows.Forms.DockStyle.Top;
-            this.txtAttributeSearch.TextChanged += new System.EventHandler(this.txtAttributeSearch_TextChanged);
+            this.lblAttrHelp.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
 
             this.clbAttributes.Dock = System.Windows.Forms.DockStyle.Fill;
             this.clbAttributes.CheckOnClick = true;
@@ -485,18 +571,10 @@ namespace PowerAutomateFlowAuditor.UI
             this.txtSelectedColumnsPreview.ReadOnly = true;
 
             this.pnlRemediationCenter.Controls.Add(this.clbAttributes);
-            this.pnlRemediationCenter.Controls.Add(this.txtAttributeSearch);
             this.pnlRemediationCenter.Controls.Add(this.lblAttrHelp);
+            this.pnlRemediationCenter.Controls.Add(this.pnlAttrToolbar);
             this.pnlRemediationCenter.Controls.Add(this.lblSelectedPreview);
             this.pnlRemediationCenter.Controls.Add(this.txtSelectedColumnsPreview);
-
-            this.pnlRemediationTop.Controls.Add(this.lblRemediationEntity);
-            this.pnlRemediationTop.Controls.Add(this.txtRemediationEntity);
-            this.pnlRemediationTop.Controls.Add(this.lblRemediationFilterRows);
-            this.pnlRemediationTop.Controls.Add(this.txtRemediationFilterRows);
-            this.pnlRemediationTop.Controls.Add(this.btnPreviewDiff);
-            this.pnlRemediationTop.Controls.Add(this.btnApplyFix);
-            this.pnlRemediationTop.Controls.Add(this.lblManagedNotice);
 
             // Tab JSON
             this.tabJson.Text = "📄 Flow Definition (JSON)";
@@ -612,16 +690,24 @@ namespace PowerAutomateFlowAuditor.UI
         private System.Windows.Forms.TabPage tabRemediation;
         private System.Windows.Forms.Panel pnlRemediationTop;
         private System.Windows.Forms.Label lblRemediationEntity;
-        private System.Windows.Forms.TextBox txtRemediationEntity;
+        private System.Windows.Forms.ComboBox cbRemediationEntity;
+        private System.Windows.Forms.Label lblFilterPreset;
+        private System.Windows.Forms.ComboBox cbFilterPresets;
         private System.Windows.Forms.Label lblRemediationFilterRows;
         private System.Windows.Forms.TextBox txtRemediationFilterRows;
+        private System.Windows.Forms.Button btnClearFilter;
         private System.Windows.Forms.Label lblManagedNotice;
         private System.Windows.Forms.Button btnPreviewDiff;
         private System.Windows.Forms.Button btnApplyFix;
 
         private System.Windows.Forms.Panel pnlRemediationCenter;
-        private System.Windows.Forms.Label lblAttrHelp;
+        private System.Windows.Forms.Panel pnlAttrToolbar;
+        private System.Windows.Forms.Label lblAttrCategory;
+        private System.Windows.Forms.ComboBox cbAttrCategory;
         private System.Windows.Forms.TextBox txtAttributeSearch;
+        private System.Windows.Forms.Button btnSelectCommon;
+        private System.Windows.Forms.Button btnClearSelection;
+        private System.Windows.Forms.Label lblAttrHelp;
         private System.Windows.Forms.CheckedListBox clbAttributes;
         private System.Windows.Forms.Label lblSelectedPreview;
         private System.Windows.Forms.TextBox txtSelectedColumnsPreview;

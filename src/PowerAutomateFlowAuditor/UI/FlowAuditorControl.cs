@@ -24,6 +24,7 @@ namespace PowerAutomateFlowAuditor.UI
 
         private List<FlowRiskItem> _scannedFlows = new List<FlowRiskItem>();
         private List<SolutionItem> _solutions = new List<SolutionItem>();
+        private List<EntityDropdownItem> _allEntities = new List<EntityDropdownItem>();
         private FlowRiskItem? _selectedFlow;
         private List<EntityAttributeItem> _cachedAttributes = new List<EntityAttributeItem>();
 
@@ -41,6 +42,7 @@ namespace PowerAutomateFlowAuditor.UI
             if (EnsureServices())
             {
                 LoadSolutionsAsync();
+                LoadAllEntitiesAsync();
             }
         }
 
@@ -51,6 +53,40 @@ namespace PowerAutomateFlowAuditor.UI
             _apiService = new ApiEstimationService(Service);
             _remediationService = new FlowRemediationService(Service);
             return true;
+        }
+
+        private void LoadAllEntitiesAsync()
+        {
+            if (_remediationService == null) return;
+
+            WorkAsync(new WorkAsyncInfo
+            {
+                Message = "Loading Dataverse entity metadata for selectors...",
+                Work = (worker, args) =>
+                {
+                    args.Result = _remediationService.RetrieveAllEntities();
+                },
+                PostWorkCallBack = (args) =>
+                {
+                    if (args.Error != null) return;
+
+                    _allEntities = (List<EntityDropdownItem>)args.Result;
+                    cbRemediationEntity.BeginUpdate();
+                    cbRemediationEntity.Items.Clear();
+                    cbRemediationEntity.Items.Add("-- Select Entity --");
+
+                    foreach (var ent in _allEntities)
+                    {
+                        cbRemediationEntity.Items.Add(ent);
+                    }
+
+                    if (cbRemediationEntity.Items.Count > 0)
+                    {
+                        cbRemediationEntity.SelectedIndex = 0;
+                    }
+                    cbRemediationEntity.EndUpdate();
+                }
+            });
         }
 
         private void LoadSolutionsAsync()
@@ -102,6 +138,11 @@ namespace PowerAutomateFlowAuditor.UI
             if (_solutions.Count == 0)
             {
                 LoadSolutionsAsync();
+            }
+
+            if (_allEntities.Count == 0)
+            {
+                LoadAllEntitiesAsync();
             }
 
             Guid? solutionId = null;
@@ -343,13 +384,26 @@ namespace PowerAutomateFlowAuditor.UI
             }
 
             // Tab 2: Remediation
-            txtRemediationEntity.Text = flow.TriggerEntity;
+            SelectRemediationEntity(flow.TriggerEntity);
             txtRemediationFilterRows.Text = flow.FilterRows;
+            MatchFilterPreset(flow.FilterRows);
             txtSelectedColumnsPreview.Text = flow.SelectColumns;
             btnApplyFix.Enabled = !flow.IsManaged;
             lblManagedNotice.Visible = flow.IsManaged;
 
-            LoadEntityAttributesForRemediation(flow.TriggerEntity, flow.SelectColumns);
+            if (!string.IsNullOrWhiteSpace(flow.TriggerEntity))
+            {
+                LoadEntityAttributesForRemediation(flow.TriggerEntity, flow.SelectColumns);
+            }
+            else if (cbRemediationEntity.SelectedItem is EntityDropdownItem selItem)
+            {
+                LoadEntityAttributesForRemediation(selItem.LogicalName, flow.SelectColumns);
+            }
+            else
+            {
+                clbAttributes.Items.Clear();
+                _cachedAttributes.Clear();
+            }
 
             // Tab 3: JSON Viewer
             try
@@ -418,6 +472,111 @@ namespace PowerAutomateFlowAuditor.UI
             return pnl;
         }
 
+        private void SelectRemediationEntity(string? entityLogicalName)
+        {
+            if (string.IsNullOrWhiteSpace(entityLogicalName))
+            {
+                if (cbRemediationEntity.Items.Count > 0)
+                {
+                    cbRemediationEntity.SelectedIndex = 0;
+                }
+                return;
+            }
+
+            for (int i = 1; i < cbRemediationEntity.Items.Count; i++)
+            {
+                if (cbRemediationEntity.Items[i] is EntityDropdownItem ent &&
+                    ent.LogicalName.Equals(entityLogicalName, StringComparison.OrdinalIgnoreCase))
+                {
+                    cbRemediationEntity.SelectedIndex = i;
+                    return;
+                }
+            }
+
+            var newItem = new EntityDropdownItem { LogicalName = entityLogicalName ?? string.Empty, DisplayName = entityLogicalName ?? string.Empty };
+            cbRemediationEntity.Items.Add(newItem);
+            cbRemediationEntity.SelectedItem = newItem;
+        }
+
+        private void MatchFilterPreset(string filter)
+        {
+            if (string.IsNullOrWhiteSpace(filter))
+            {
+                cbFilterPresets.SelectedIndex = 0;
+                return;
+            }
+
+            if (filter.Equals("statecode eq 0", StringComparison.OrdinalIgnoreCase)) cbFilterPresets.SelectedIndex = 1;
+            else if (filter.Equals("statecode eq 1", StringComparison.OrdinalIgnoreCase)) cbFilterPresets.SelectedIndex = 2;
+            else if (filter.Equals("statuscode eq 1", StringComparison.OrdinalIgnoreCase)) cbFilterPresets.SelectedIndex = 3;
+            else if (filter.Equals("statuscode ne 2", StringComparison.OrdinalIgnoreCase)) cbFilterPresets.SelectedIndex = 4;
+            else if (filter.Contains("modifiedon ge")) cbFilterPresets.SelectedIndex = 5;
+            else cbFilterPresets.SelectedIndex = 0;
+        }
+
+        private void cbRemediationEntity_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cbRemediationEntity.SelectedItem is EntityDropdownItem sel)
+            {
+                LoadEntityAttributesForRemediation(sel.LogicalName, txtSelectedColumnsPreview.Text);
+            }
+            else
+            {
+                clbAttributes.Items.Clear();
+                _cachedAttributes.Clear();
+            }
+        }
+
+        private void cbFilterPresets_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            switch (cbFilterPresets.SelectedIndex)
+            {
+                case 1: txtRemediationFilterRows.Text = "statecode eq 0"; break;
+                case 2: txtRemediationFilterRows.Text = "statecode eq 1"; break;
+                case 3: txtRemediationFilterRows.Text = "statuscode eq 1"; break;
+                case 4: txtRemediationFilterRows.Text = "statuscode ne 2"; break;
+                case 5: txtRemediationFilterRows.Text = "modifiedon ge @{addDays(utcNow(), -1)}"; break;
+                case 6: txtRemediationFilterRows.Text = string.Empty; cbFilterPresets.SelectedIndex = 0; break;
+            }
+        }
+
+        private void btnClearFilter_Click(object sender, EventArgs e)
+        {
+            txtRemediationFilterRows.Text = string.Empty;
+            cbFilterPresets.SelectedIndex = 0;
+        }
+
+        private void cbAttrCategory_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            FilterAndBindAttributeChecklist(txtSelectedColumnsPreview.Text);
+        }
+
+        private void btnSelectCommon_Click(object sender, EventArgs e)
+        {
+            var commonNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "statuscode", "statecode", "ownerid", "name", "modifiedon", "createdon"
+            };
+
+            for (int i = 0; i < clbAttributes.Items.Count; i++)
+            {
+                if (clbAttributes.Items[i] is EntityAttributeItem attr && commonNames.Contains(attr.LogicalName))
+                {
+                    clbAttributes.SetItemChecked(i, true);
+                }
+            }
+            UpdateSelectedColumnsPreview();
+        }
+
+        private void btnClearSelection_Click(object sender, EventArgs e)
+        {
+            for (int i = 0; i < clbAttributes.Items.Count; i++)
+            {
+                clbAttributes.SetItemChecked(i, false);
+            }
+            txtSelectedColumnsPreview.Text = string.Empty;
+        }
+
         private void LoadEntityAttributesForRemediation(string entityLogicalName, string existingSelectColumns)
         {
             clbAttributes.Items.Clear();
@@ -448,11 +607,19 @@ namespace PowerAutomateFlowAuditor.UI
                 StringComparer.OrdinalIgnoreCase
             );
 
+            clbAttributes.BeginUpdate();
             clbAttributes.Items.Clear();
             string filter = txtAttributeSearch.Text.Trim().ToLowerInvariant();
+            int catIndex = cbAttrCategory.SelectedIndex;
 
             foreach (var attr in _cachedAttributes)
             {
+                if (catIndex == 1 && !attr.LogicalName.Contains("_")) continue;
+                if (catIndex == 2 && attr.LogicalName.Contains("_")) continue;
+                if (catIndex == 3 && !attr.LogicalName.Contains("state") && !attr.LogicalName.Contains("status")) continue;
+                if (catIndex == 4 && !attr.LogicalName.EndsWith("id") && !attr.LogicalName.Contains("name")) continue;
+                if (catIndex == 5 && !attr.AttributeType.Contains("DateTime") && !attr.LogicalName.Contains("date") && !attr.LogicalName.Contains("on")) continue;
+
                 if (!string.IsNullOrEmpty(filter) &&
                     !attr.LogicalName.ToLowerInvariant().Contains(filter) &&
                     !attr.DisplayName.ToLowerInvariant().Contains(filter))
@@ -463,6 +630,7 @@ namespace PowerAutomateFlowAuditor.UI
                 bool isChecked = existingSet.Contains(attr.LogicalName);
                 clbAttributes.Items.Add(attr, isChecked);
             }
+            clbAttributes.EndUpdate();
         }
 
         private void txtAttributeSearch_TextChanged(object sender, EventArgs e)
@@ -472,15 +640,17 @@ namespace PowerAutomateFlowAuditor.UI
 
         private void clbAttributes_ItemCheck(object sender, ItemCheckEventArgs e)
         {
-            BeginInvoke(new Action(() =>
-            {
-                var selected = clbAttributes.CheckedItems.Cast<EntityAttributeItem>()
-                    .Select(a => a.LogicalName)
-                    .Distinct()
-                    .ToList();
+            BeginInvoke(new Action(UpdateSelectedColumnsPreview));
+        }
 
-                txtSelectedColumnsPreview.Text = string.Join(",", selected);
-            }));
+        private void UpdateSelectedColumnsPreview()
+        {
+            var selected = clbAttributes.CheckedItems.Cast<EntityAttributeItem>()
+                .Select(a => a.LogicalName)
+                .Distinct()
+                .ToList();
+
+            txtSelectedColumnsPreview.Text = string.Join(",", selected);
         }
 
         private void btnPreviewDiff_Click(object sender, EventArgs e)
