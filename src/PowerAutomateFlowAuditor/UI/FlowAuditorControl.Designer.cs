@@ -29,6 +29,7 @@ namespace PowerAutomateFlowAuditor.UI
             this.tsSeparator4 = new System.Windows.Forms.ToolStripSeparator();
             this.tsbExportCsv = new System.Windows.Forms.ToolStripButton();
             this.tsbClose = new System.Windows.Forms.ToolStripButton();
+            this.tsbLinkedIn = new System.Windows.Forms.ToolStripButton();
             this.tsbSponsor = new System.Windows.Forms.ToolStripButton();
 
             this.pnlCards = new System.Windows.Forms.Panel();
@@ -135,6 +136,7 @@ namespace PowerAutomateFlowAuditor.UI
                 this.tsSeparator4,
                 this.tsbExportCsv,
                 this.tsbClose,
+                this.tsbLinkedIn,
                 this.tsbSponsor
             });
             this.tsMain.Location = new System.Drawing.Point(0, 0);
@@ -223,6 +225,18 @@ namespace PowerAutomateFlowAuditor.UI
             this.tsbClose.Size = new System.Drawing.Size(49, 28);
             this.tsbClose.Text = "Close";
             this.tsbClose.Click += new System.EventHandler(this.tsbClose_Click);
+
+            // 
+            // tsbLinkedIn
+            // 
+            this.tsbLinkedIn.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
+            this.tsbLinkedIn.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.tsbLinkedIn.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(102)))), ((int)(((byte)(194)))));
+            this.tsbLinkedIn.Name = "tsbLinkedIn";
+            this.tsbLinkedIn.Size = new System.Drawing.Size(100, 28);
+            this.tsbLinkedIn.Text = "🔗 LinkedIn";
+            this.tsbLinkedIn.ToolTipText = "Connect with Apoorv Gupta on LinkedIn (https://www.linkedin.com/in/apoorv-gupta-298825185/)";
+            this.tsbLinkedIn.Click += new System.EventHandler(this.tsbLinkedIn_Click);
 
             // 
             // tsbSponsor
@@ -665,6 +679,7 @@ namespace PowerAutomateFlowAuditor.UI
         private System.Windows.Forms.ToolStripSeparator tsSeparator4;
         private System.Windows.Forms.ToolStripButton tsbExportCsv;
         private System.Windows.Forms.ToolStripButton tsbClose;
+        private System.Windows.Forms.ToolStripButton tsbLinkedIn;
         private System.Windows.Forms.ToolStripButton tsbSponsor;
 
         private System.Windows.Forms.Panel pnlCards;

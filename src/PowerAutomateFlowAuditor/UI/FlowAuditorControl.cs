@@ -788,6 +788,22 @@ namespace PowerAutomateFlowAuditor.UI
         private void cbSeverityFilter_SelectedIndexChanged(object sender, EventArgs e) => ApplyFiltersAndBindGrid();
         private void tsbClose_Click(object sender, EventArgs e) => CloseTool();
 
+        private void tsbLinkedIn_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = "https://www.linkedin.com/in/apoorv-gupta-298825185/",
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Unable to open LinkedIn profile: " + ex.Message, "LinkedIn", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
         private void tsbSponsor_Click(object sender, EventArgs e)
         {
             try
