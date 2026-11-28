@@ -14,7 +14,7 @@
     <!-- NuGet Package Metadata -->
     <IsPackable>true</IsPackable>
     <PackageId>PowerAutomateFlowAuditor</PackageId>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <Title>Power Automate Flow Auditor</Title>
     <Authors>Apoorv Gupta</Authors>
     <Company>Apoorv Gupta</Company>
@@ -22,7 +22,7 @@
     <PackageProjectUrl>https://github.com/apoorvgupta1709/PowerAutomateFlowAuditor</PackageProjectUrl>
     <RepositoryUrl>https://github.com/apoorvgupta1709/PowerAutomateFlowAuditor</RepositoryUrl>
     <PackageTags>XrmToolBox;XrmToolBoxPlugin;PowerAutomate;CloudFlow;FlowAuditor;Dataverse;PowerPlatform;Performance;InfiniteLoop;APILimits</PackageTags>
-    <PackageReleaseNotes>Initial release of Power Automate Flow Auditor: automated scanning of Dataverse cloud flows for infinite loops, missing attribute filters, orphaned owners, multi-logic API estimation, and 1-click remediation.</PackageReleaseNotes>
+    <PackageReleaseNotes>v1.0.2: Re-packaged with validated image/png logo specification for XrmToolBox Portal approval.</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>icon.png</PackageIcon>
     <PackageIconUrl>https://raw.githubusercontent.com/apoorvgupta1709/PowerAutomateFlowAuditor/main/icon.png</PackageIconUrl>
